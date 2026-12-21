@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stray Kids : Le Défi de Noël</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Oswald pour les titres, Inter pour le texte -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Oswald', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        skz: {
+                            bg: '#07080c',
+                            card: '#11131a',
+                            red: '#e50914',
+                            neon: '#ff2a3c',
+                            blue: '#00d2ff',
+                            gold: '#f5c542',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fond concert RUN!T : noir profond + lueurs rouge néon et bleu électrique subtil */
+        body {
+            background-color: #07080c;
+            background-image:
+                radial-gradient(circle at 18% 0%, rgba(0, 210, 255, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 82% 10%, rgba(229, 9, 20, 0.18) 0%, transparent 48%),
+                radial-gradient(circle at 50% 100%, rgba(0, 210, 255, 0.08) 0%, transparent 40%);
+            color: #f4f4f6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Effets glow */
+        .glow-red {
+            box-shadow: 0 0 22px rgba(255, 42, 60, 0.45);
+        }
+
+        .glow-red:hover,
+        .glow-red:active {
+            box-shadow: 0 0 32px rgba(255, 42, 60, 0.78);
+        }
+
+        .glow-blue {
+            box-shadow: 0 0 22px rgba(0, 210, 255, 0.28);
+        }
+
+        /* Animation de pulsation pour le bouton de déverrouillage */
+        @keyframes pulseGlow {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 20px rgba(0, 210, 255, 0.45), 0 0 38px rgba(229, 9, 20, 0.38);
+            }
+
+            50% {
+                transform: scale(1.03);
+                box-shadow: 0 0 30px rgba(245, 197, 66, 0.75), 0 0 58px rgba(255, 42, 60, 0.58);
+            }
+        }
+
+        .btn-unlock {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        /* Animation de secousse (mauvaise réponse) */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-5px);
+            }
+
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Transition d'apparition fluide des écrans */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.38s ease, transform 0.38s ease;
+        }
+
+        .screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Bordure pointillée style ticket VIP */
+        .ticket-divider {
+            border-top: 2px dashed rgba(0, 210, 255, 0.25);
+            position: relative;
+        }
+
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #07080c;
+        }
+
+        .ticket-divider::before {
+            left: -36px;
+        }
+
+        .ticket-divider::after {
+            right: -36px;
+        }
+
+        /* Canvas de confettis */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Canvas pour l'animation des confettis -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Conteneur principal mobile-first -->
+    <main class="w-full max-w-md mx-auto relative z-10">
+
+        <!-- =========================================================
+             1. ÉCRAN D'ACCUEIL
+             ========================================================= -->
+        <section id="screen-welcome"
+            class="screen active flex-col items-center text-center bg-skz-card/90 backdrop-blur-md border border-white/10 rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <span
+                class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-skz-blue/15 text-skz-blue border border-skz-blue/30 mb-6">
+                🎄 SPÉCIAL NOËL 2026 • RUN!T
+            </span>
+
+            <div
+                class="w-16 h-16 rounded-2xl bg-gradient-to-br from-skz-neon via-red-800 to-skz-blue flex items-center justify-center shadow-lg glow-red mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                </svg>
+            </div>
+
+            <h1
+                class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-wide text-white leading-tight mb-4">
+                Stray Kids :<br><span class="text-skz-neon">Le Défi de Noël</span>
+            </h1>
+
+            <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-7">
+                3 volets • 24 questions • <span class="text-skz-gold font-semibold">80% requis</span> pour débloquer ta
+                surprise
+            </p>
+
+            <!-- Aperçu des 3 volets -->
+            <div class="w-full grid grid-cols-3 gap-2 mb-8 text-[11px]">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <p class="text-skz-blue font-bold uppercase tracking-wider">Volet 1</p>
+                    <p class="text-gray-300 mt-0.5">Création</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <p class="text-skz-neon font-bold uppercase tracking-wider">Volet 2</p>
+                    <p class="text-gray-300 mt-0.5">Musiques</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-2.5">
+                    <p class="text-skz-gold font-bold uppercase tracking-wider">Volet 3</p>
+                    <p class="text-gray-300 mt-0.5">Membres</p>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-skz-red to-skz-neon text-white font-display text-xl uppercase tracking-wider font-semibold transition transform active:scale-95 glow-red cursor-pointer">
+                Commencer le défi
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             2. ÉCRAN DU QUIZ
+             ========================================================= -->
+        <section id="screen-quiz"
+            class="screen flex-col bg-skz-card/90 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <!-- Indicateur de volet & progression globale -->
+            <div class="w-full mb-5">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span id="part-badge"
+                        class="inline-block px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-skz-blue/15 text-skz-blue border border-skz-blue/30">
+                        VOLET 1 / 3 : La Création du Groupe
+                    </span>
+                </div>
+                <div
+                    class="flex justify-between items-center text-xs font-semibold uppercase tracking-wider text-gray-400 mb-2">
+                    <span id="progress-text">Question 1 / 24</span>
+                    <span id="live-score" class="text-skz-gold">Score : 0</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+                    <div id="progress-bar"
+                        class="h-full bg-gradient-to-r from-skz-blue via-skz-red to-skz-gold transition-all duration-500 rounded-full"
+                        style="width: 4%;"></div>
+                </div>
+            </div>
+
+            <!-- Question -->
+            <h2 id="question-text"
+                class="font-display text-2xl sm:text-[26px] font-semibold text-white leading-snug mb-6">
+                <!-- Injecté par JS -->
+            </h2>
+
+            <!-- Conteneur des 4 choix -->
+            <div id="options-container" class="flex flex-col gap-3 w-full">
+                <!-- Boutons injectés par JS -->
+            </div>
+
+            <!-- Feedback / Anecdote -->
+            <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl text-sm leading-relaxed border transition-all">
+                <!-- Message injecté par JS -->
+            </div>
+
+            <!-- Bouton Suivant -->
+            <button id="btn-next" onclick="handleNext()"
+                class="hidden mt-5 w-full py-3.5 px-6 rounded-2xl bg-skz-gold text-black font-display text-lg uppercase tracking-wider font-bold transition transform active:scale-95 hover:brightness-110 cursor-pointer">
+                Question suivante →
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             3. ÉCRAN INTERLUDE ENTRE LES VOLETS
+             ========================================================= -->
+        <section id="screen-interlude"
+            class="screen flex-col items-center text-center bg-skz-card/90 backdrop-blur-md border border-skz-blue/30 rounded-3xl p-7 sm:p-9 shadow-2xl glow-blue">
+            <div
+                class="w-16 h-16 rounded-2xl bg-skz-blue/15 border border-skz-blue/40 flex items-center justify-center mb-5">
+                <span class="text-3xl">🔥</span>
+            </div>
+
+            <span id="interlude-badge" class="text-xs font-bold uppercase tracking-widest text-skz-blue mb-2">
+                Volet 1 / 3 terminé !
+            </span>
+
+            <h2 id="interlude-title"
+                class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white mb-3">
+                Prête pour la suite ?
+            </h2>
+
+            <p id="interlude-stats" class="text-gray-300 text-base leading-relaxed mb-6">
+                <!-- Injecté par JS -->
+            </p>
+
+            <div class="w-full bg-black/40 border border-white/10 rounded-2xl p-4 mb-7">
+                <p class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold mb-1">Prochain volet</p>
+                <p id="interlude-next-name" class="font-display text-xl text-skz-gold uppercase tracking-wide">
+                    Volet 2 : Musiques, Récompenses & Tournées
+                </p>
+            </div>
+
+            <button onclick="continueToNextPart()"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-skz-blue to-cyan-500 text-black font-display text-xl uppercase tracking-wider font-bold transition transform active:scale-95 hover:brightness-110 cursor-pointer">
+                Passer au volet suivant →
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             4A. ÉCRAN D'ÉCHEC (< 80%)
+             ========================================================= -->
+        <section id="screen-fail"
+            class="screen flex-col items-center text-center bg-skz-card/90 backdrop-blur-md border border-skz-neon/40 rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <div
+                class="w-20 h-20 rounded-full bg-skz-red/15 border-2 border-skz-neon flex items-center justify-center mb-5">
+                <span class="text-4xl">😅</span>
+            </div>
+
+            <span class="text-xs font-bold uppercase tracking-widest text-skz-neon mb-2">
+                Score insuffisant
+            </span>
+
+            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white mb-3">
+                Presque !
+            </h2>
+
+            <div class="w-full bg-black/40 border border-white/10 rounded-2xl py-4 px-6 my-4">
+                <p class="text-xs uppercase tracking-widest text-gray-400 mb-1">Ton score final</p>
+                <p id="fail-score-text" class="font-display text-4xl font-bold text-skz-neon">16 / 24 (67%)</p>
+                <p class="text-xs text-gray-400 mt-1">Seuil requis : 20 / 24 (80%)</p>
+            </div>
+
+            <p class="text-gray-300 text-sm sm:text-base leading-relaxed mb-7">
+                Il faut au moins <strong class="text-white">80%</strong> pour débloquer ton cadeau... Réessaie, tu vas y
+                arriver !
+            </p>
+
+            <button onclick="resetQuiz()"
+                class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-skz-red to-skz-neon text-white font-display text-xl uppercase tracking-wider font-bold transition transform active:scale-95 glow-red cursor-pointer">
+                ↺ Recommencer le défi
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             4B. ÉCRAN DE VICTOIRE (>= 80%)
+             ========================================================= -->
+        <section id="screen-unlock"
+            class="screen flex-col items-center text-center bg-skz-card/90 backdrop-blur-md border border-skz-gold/40 rounded-3xl p-7 sm:p-9 shadow-2xl">
+            <div
+                class="w-20 h-20 rounded-full bg-skz-gold/15 border-2 border-skz-gold flex items-center justify-center mb-5">
+                <span class="text-4xl">🏆</span>
+            </div>
+
+            <span class="text-xs font-bold uppercase tracking-widest text-skz-gold mb-2">
+                Vraie STAY certifiée !
+            </span>
+
+            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-wide text-white mb-2">
+                Victoire !
+            </h2>
+
+            <div class="w-full bg-black/40 border border-skz-gold/25 rounded-2xl py-4 px-6 my-4">
+                <p class="text-xs uppercase tracking-widest text-gray-400 mb-1">Ton score final</p>
+                <p id="win-score-text" class="font-display text-4xl font-bold text-skz-gold">22 / 24 (92%)</p>
+            </div>
+
+            <p class="text-gray-300 text-base leading-relaxed mb-7">
+                Tu as brillamment relevé les 3 volets du défi.<br>
+                Ton cadeau de Noël est maintenant débloqué !
+            </p>
+
+            <button onclick="revealSurprise()"
+                class="btn-unlock w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-skz-red via-skz-neon to-skz-blue text-white font-display text-xl uppercase tracking-wider font-bold cursor-pointer">
+                🎁 Débloquer ta récompense
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             5. ÉCRAN DE RÉVÉLATION FINALE (Affiche sk2027.jpg)
+             ========================================================= -->
+        <section id="screen-reveal"
+            class="screen flex-col items-center text-center bg-skz-card border border-skz-blue/30 rounded-3xl overflow-hidden shadow-2xl glow-blue">
+            <!-- Bandeau supérieur festif -->
+            <div class="w-full bg-gradient-to-r from-red-950 via-skz-red to-cyan-900 py-5 px-6">
+                <p class="text-xs font-bold tracking-widest uppercase text-skz-gold mb-1">
+                    🎄 Surprise de Noël 2026
+                </p>
+                <h2 class="font-display text-4xl font-bold uppercase tracking-wider text-white">
+                    JOYEUX NOËL !
+                </h2>
+                <p class="text-skz-blue font-semibold text-sm uppercase tracking-widest mt-1">
+                    Stray Kids World Tour 'RUN!T'
+                </p>
+            </div>
+
+            <div class="w-full p-5 sm:p-7 flex flex-col items-center">
+                <!-- Affiche officielle du concert -->
+                <div
+                    class="w-full rounded-2xl overflow-hidden border border-skz-blue/30 bg-black/60 mb-5 relative shadow-lg">
+                    <img id="concert-img" src="sk2027.jpg" alt="Stray Kids World Tour RUN!T Paris 2027"
+                        class="w-full h-auto max-h-96 object-contain bg-black"
+                        onerror="this.src='https://placehold.co/600x750/07080c/00d2ff?text=STRAY+KIDS+RUN!T%0APARIS+%E2%80%A2+10+JUILLET+2027'">
+                    <div
+                        class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-skz-red text-white text-[11px] font-bold uppercase tracking-wider shadow">
+                        FOSSE • 2 PLACES
+                    </div>
+                </div>
+
+                <!-- Détails style Ticket VIP -->
+                <div class="w-full bg-black/45 border border-white/10 rounded-2xl p-5 text-left mb-5">
+                    <div class="mb-3">
+                        <p class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold">Lieu & Événement
+                        </p>
+                        <p class="font-display text-2xl font-bold text-white uppercase tracking-wide">
+                            Plenitude Arena — Paris
+                        </p>
+                    </div>
+
+                    <div class="ticket-divider my-4"></div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold">Date</p>
+                            <p class="text-sm sm:text-base font-semibold text-skz-gold mt-0.5">
+                                Sam. 10 juillet 2027
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-[11px] uppercase tracking-widest text-gray-400 font-semibold">Placement</p>
+                            <p class="text-sm sm:text-base font-bold text-skz-blue mt-0.5">
+                                FOSSE (2 places)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Message personnalisé -->
+                <p id="personal-message" class="text-gray-100 text-base leading-relaxed font-medium italic mb-6 px-1">
+                    <!-- Injecté depuis CONFIG -->
+                </p>
+
+                <!-- Bouton discret Rejouer -->
+                <button onclick="resetQuiz()"
+                    class="text-xs uppercase tracking-widest text-gray-400 hover:text-white transition py-2.5 px-5 rounded-xl border border-white/10 hover:border-white/30 cursor-pointer">
+                    ↺ Rejouer le quiz
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           CONFIGURATION GÉNÉRALE (Facilement modifiable ici !)
+           ===================================================================== */
+        const CONFIG = {
+            posterImage: "sk2027.jpg",   // Chemin vers l'affiche officielle du concert
+            passThreshold: 0.8,          // Seuil de réussite (0.8 = 80%, soit 20/24)
+            personalMessage: "Joyeux Noël ma Poupée Jolie ! Stray Kids en fosse à Paris — Samedi 10 juillet 2027 à la Plenitude Arena !"
+        };
+
+        /* =====================================================================
+           LES 3 VOLETS & 24 QUESTIONS DU QUIZ
+           ---------------------------------------------------------------------
+           - answer : index de la bonne réponse (0 = 1er choix, 1 = 2e, etc.)
+           ===================================================================== */
+        const PARTS = [
+            {id: 1, label: "VOLET 1 / 3 : La Création du Groupe", shortTitle: "La Création du Groupe"},
+            {id: 2, label: "VOLET 2 / 3 : Musiques, Récompenses & Tournées", shortTitle: "Musiques, Récompenses & Tournées"},
+            {id: 3, label: "VOLET 3 / 3 : Les Membres, Vie Perso & Fandom", shortTitle: "Les Membres, Vie Perso & Fandom"}
+        ];
+
+        const QUESTIONS = [
+            // ================= VOLET 1 : La Création du Groupe =================
+            {
+                part: 1,
+                question: "En quelle année l'émission de survie « Stray Kids » a-t-elle été diffusée ?",
+                options: ["2016", "2017", "2018", "2019"],
+                answer: 1,
+                fact: "L'émission a été diffusée fin 2017 sur Mnet, juste avant leurs débuts officiels."
+            },
+            {
+                part: 1,
+                question: "Quelle agence sud-coréenne a formé et lancé Stray Kids ?",
+                options: ["HYBE", "YG Entertainment", "SM Entertainment", "JYP Entertainment"],
+                answer: 3,
+                fact: "C'est bien JYP Entertainment qui leur a donné la liberté de produire leur propre musique."
+            },
+            {
+                part: 1,
+                question: "Quel membre a été chargé de former personnellement l'équipe de départ ?",
+                options: ["Lee Know", "Bang Chan", "Changbin", "Han"],
+                answer: 1,
+                fact: "Bang Chan, le leader, a choisi lui-même les membres après des années de trainee."
+            },
+            {
+                part: 1,
+                question: "Quelle est la date officielle des débuts du groupe avec « District 9 » ?",
+                options: ["1er janvier 2018", "25 mars 2018", "1er août 2018", "15 octobre 2017"],
+                answer: 1,
+                fact: "Le 25 mars 2018 est une date gravée dans le cœur de tous les STAY !"
+            },
+            {
+                part: 1,
+                question: "Quel était le titre de la toute première chanson pré-début sortie pour l'émission ?",
+                options: ["Miroh", "Hellevator", "District 9", "My Pace"],
+                answer: 1,
+                fact: "Sortie en octobre 2017, « Hellevator » est le premier single pré-début de Stray Kids, dévoilé avant la diffusion de leur émission de survie."
+            },
+            {
+                part: 1,
+                question: "Quels sont les deux membres qui ont été éliminés puis réintégrés pendant l'émission ?",
+                options: ["Han et Seungmin", "Hyunjin et I.N", "Lee Know et Felix", "Changbin et Bang Chan"],
+                answer: 2,
+                fact: "Un moment riche en émotions ! JYP a finalement réintégré Lee Know et Felix pour débuter à 9 (puis 8)."
+            },
+            {
+                part: 1,
+                question: "Comment s'appelle le trio de production formé avant les débuts officiels du groupe ?",
+                options: ["3RACHA", "VocalRACHA", "DanceRACHA", "StrayRACHA"],
+                answer: 0,
+                fact: "3RACHA (Bang Chan, Changbin, Han) est le moteur créatif de la discographie de Stray Kids."
+            },
+            {
+                part: 1,
+                question: "Que symbolise le nom « Stray Kids » ?",
+                options: [
+                    "Des enfants perdus en ville",
+                    "Des jeunes qui quittent les sentiers battus pour trouver leur propre voie",
+                    "Des voyageurs venus d'une autre dimension",
+                    "Les rois de la rue"
+                ],
+                answer: 1,
+                fact: "Un nom fort qui incarne leur volonté de briser les conventions et de tracer leur propre chemin."
+            },
+
+            // ================= VOLET 2 : Musiques, Récompenses & Tournées =================
+            {
+                part: 2,
+                question: "Quelle chanson de 2020 avec son célèbre refrain « Cooking like a chef » les a propulsés mondialement ?",
+                options: ["Back Door", "God's Menu", "Thunderous", "Maniac"],
+                answer: 1,
+                fact: "Sortie en juin 2020, « God's Menu » a marqué un tournant majeur dans la carrière du groupe et renforcé sa popularité internationale."
+            },
+            {
+                part: 2,
+                question: "Quel album a permis à Stray Kids d'obtenir leur toute première #1 au Billboard 200 aux États-Unis ?",
+                options: ["NOEASY", "MAXIDENT", "ODDINARY", "5-STAR"],
+                answer: 2,
+                fact: "Avec « ODDINARY » en 2022, ils ont décroché le sommet du Billboard 200 pour la première fois !"
+            },
+            {
+                part: 2,
+                question: "Quelle chanson de l'album « NOEASY » mélange sonorités traditionnelles coréennes et hip-hop ?",
+                options: ["Cheese", "Thunderous", "Red Lights", "Domino"],
+                answer: 1,
+                fact: "« Thunderous » (소리꾼) est une véritable claque visuelle et musicale mêlant tradition et modernité."
+            },
+            {
+                part: 2,
+                question: "Dans quel album de Stray Kids retrouve-t-on la chanson « CHK CHK BOOM » ?",
+                options: ["ROCK-STAR", "ATE", "5-STAR", "MAXIDENT"],
+                answer: 1,
+                fact: "« CHK CHK BOOM » est la chanson titre de l'album « ATE », sorti en juillet 2024."
+            },
+            {
+                part: 2,
+                question: "Dans quelle émission de compétition K-Pop ont-ils remporté la 1ère place en 2021 ?",
+                options: ["Queendom", "Kingdom: Legendary War", "Road to Kingdom", "Produce 101"],
+                answer: 1,
+                fact: "Ils ont dominé « Kingdom: Legendary War » avec des performances scéniques légendaires."
+            },
+            {
+                part: 2,
+                question: "Quel titre de 2023 s'appelle littéralement « S-Class » (특) ?",
+                options: ["LALALALA", "S-Class", "Topline", "Super Bowl"],
+                answer: 1,
+                fact: "La chanson titre de l'album « 5-STAR » — « Special » de la classe la plus brillante !"
+            },
+            {
+                part: 2,
+                question: "Quelle était la chanson titre de leur mini-album « MAXIDENT » sorti fin 2022 ?",
+                options: ["CIRCUS", "CASE 143", "Taste", "Give Me Your TMI"],
+                answer: 1,
+                fact: "« CASE 143 » est leur première chanson titre directement dédiée à l'amour (1-4-3 = I Love You)."
+            },
+            {
+                part: 2,
+                question: "Quel est le nom officiel du lightstick de Stray Kids ?",
+                options: ["Army Bomb", "Nachimbong", "Caratbong", "Lightiny"],
+                answer: 1,
+                fact: "Le lightstick officiel est affectueusement surnommé « Nachimbong » par les STAY, en référence à sa forme de boussole."
+            },
+
+            // ================= VOLET 3 : Les Membres, Vie Perso & Fandom =================
+            {
+                part: 3,
+                question: "Comment s'appelle officiellement le fandom de Stray Kids ?",
+                options: ["SKZ", "STAY", "STEP", "STAR"],
+                answer: 1,
+                fact: "« Where Stray Kids STAY » — la raison pour laquelle le groupe existe et continue d'avancer."
+            },
+            {
+                part: 3,
+                question: "Quelle est la date d'anniversaire officielle du fandom STAY ?",
+                options: ["25 mars", "1er août", "3 octobre", "20 décembre"],
+                answer: 1,
+                fact: "Le 1er août est fêté chaque année comme l'anniversaire des STAY !"
+            },
+            {
+                part: 3,
+                question: "Quels sont les deux membres originaires d'Australie ?",
+                options: ["Han et Seungmin", "Bang Chan et Felix", "Lee Know et Hyunjin", "Changbin et I.N"],
+                answer: 1,
+                fact: "Le célèbre duo « Aussie Line » venu tout droit de Sydney !"
+            },
+            {
+                part: 3,
+                question: "Quel membre est connu pour ses trois chats : Soonie, Doongie et Dori ?",
+                options: ["I.N", "Lee Know", "Seungmin", "Hyunjin"],
+                answer: 1,
+                fact: "Lee Know est un véritable papa-poules avec ses trois chats adorés."
+            },
+            {
+                part: 3,
+                question: "Qui est le plus jeune membre (le maknae) du groupe ?",
+                options: ["Seungmin", "Felix", "I.N", "Han"],
+                answer: 2,
+                fact: "I.N (Yang Jeongin), le « Baby Bread » et « Maknae On Top » !"
+            },
+            {
+                part: 3,
+                question: "Quel membre est surnommé affectueusement « Sunshine » par les fans ?",
+                options: ["Hyunjin", "Felix", "Han", "Bang Chan"],
+                answer: 1,
+                fact: "Felix est souvent surnommé « Sunshine » grâce à son sourire lumineux, sa personnalité chaleureuse et son énergie positive."
+            },
+            {
+                part: 3,
+                question: "Quel est le prénom coréen de Felix ?",
+                options: ["Lee Yongbok", "Kim Seungmin", "Yang Jeongin", "Hwang Hyunjin"],
+                answer: 0,
+                fact: "Felix s'appelle Lee Yongbok (이용복) en coréen. Son prénom anglais est Felix."
+            },
+            {
+                part: 3,
+                question: "Quel est le nom du personnage SKZOO représentant Bang Chan ?",
+                options: ["Leebit", "Wolf Chan", "BbokAri", "Jiniret"],
+                answer: 1,
+                fact: "Wolf Chan, le loup protecteur qui veille sur toute la meute !"
+            }
+        ];
+
+        /* =====================================================================
+           ÉTAT DU QUIZ & INITIALISATION
+           ===================================================================== */
+        let currentIndex = 0;
+        let score = 0;
+        let partScore = 0;
+        let isAnswered = false;
+        let currentShuffledOptions = []; // Stocke les 4 choix mélangés { text, isCorrect }
+
+        // Mélange aléatoire uniforme (algorithme de Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = array.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Appliquer la config initiale
+        document.getElementById('concert-img').src = CONFIG.posterImage;
+        document.getElementById('personal-message').textContent = CONFIG.personalMessage;
+
+        // Références DOM
+        const screens = {
+            welcome: document.getElementById('screen-welcome'),
+            quiz: document.getElementById('screen-quiz'),
+            interlude: document.getElementById('screen-interlude'),
+            fail: document.getElementById('screen-fail'),
+            unlock: document.getElementById('screen-unlock'),
+            reveal: document.getElementById('screen-reveal')
+        };
+
+        const partBadge = document.getElementById('part-badge');
+        const progressText = document.getElementById('progress-text');
+        const liveScore = document.getElementById('live-score');
+        const progressBar = document.getElementById('progress-bar');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const btnNext = document.getElementById('btn-next');
+
+        // Navigation fluide entre les écrans
+        function showScreen(key) {
+            Object.values(screens).forEach(el => el.classList.remove('active'));
+            setTimeout(() => {
+                screens[key].classList.add('active');
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            }, 60);
+        }
+
+        // Démarrer le quiz
+        function startQuiz() {
+            currentIndex = 0;
+            score = 0;
+            partScore = 0;
+            loadQuestion();
+            showScreen('quiz');
+        }
+
+        // Charger la question courante
+        function loadQuestion() {
+            isAnswered = false;
+            const q = QUESTIONS[currentIndex];
+            const partInfo = PARTS.find(p => p.id === q.part);
+            const total = QUESTIONS.length;
+
+            const partBadgeEl = document.getElementById('part-badge');
+            const progressTextEl = document.getElementById('progress-text');
+            const liveScoreEl = document.getElementById('live-score');
+            const progressBarEl = document.getElementById('progress-bar');
+
+            // Mise à jour des indicateurs
+            if (partBadgeEl) partBadgeEl.textContent = partInfo.label;
+            if (progressTextEl) progressTextEl.textContent = `Question ${currentIndex + 1} / ${total}`;
+            if (liveScoreEl) liveScoreEl.textContent = `Score : ${score}`;
+            if (progressBarEl) progressBarEl.style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+            questionText.textContent = q.question;
+
+            // Reset feedback & bouton suivant
+            feedbackBox.className = 'hidden mt-5 p-4 rounded-2xl text-sm leading-relaxed border';
+            btnNext.classList.add('hidden');
+
+            // Adapter le texte du bouton suivant
+            const isEndOfPart = (currentIndex === 7 || currentIndex === 15);
+            const isLastQuestion = (currentIndex === total - 1);
+            // Génération des 4 choix mélangés avec Fisher-Yates
+            const mappedOptions = q.options.map((text, index) => ({
+                text,
+                isCorrect: index === q.answer
+            }));
+            currentShuffledOptions = shuffleArray(mappedOptions);
+
+            optionsContainer.innerHTML = '';
+            currentShuffledOptions.forEach((opt, displayIndex) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = opt.text;
+                btn.className = 'w-full text-left p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-gray-100 font-medium text-sm sm:text-base transition transform active:scale-98 cursor-pointer';
+                btn.addEventListener('click', () => handleAnswer(displayIndex, btn));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Gestion de la réponse (1 essai par question : possible d'échouer !)
+        function handleAnswer(selectedIndex, clickedBtn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = QUESTIONS[currentIndex];
+            const buttons = Array.from(optionsContainer.children);
+            const selectedOption = currentShuffledOptions[selectedIndex];
+            const correctDisplayIndex = currentShuffledOptions.findIndex(opt => opt.isCorrect);
+            const isCorrect = selectedOption.isCorrect;
+
+            if (isCorrect) {
+                score++;
+                partScore++;
+                liveScore.textContent = `Score : ${score}`;
+
+                clickedBtn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-white font-semibold text-sm sm:text-base transition shadow-lg';
+                feedbackBox.innerHTML = `<strong class="text-emerald-400">Bonne réponse !</strong> ${q.fact}`;
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl text-sm leading-relaxed border border-emerald-400/40 bg-emerald-500/10 text-gray-100 block';
+            } else {
+                clickedBtn.className = 'w-full text-left p-4 rounded-2xl bg-skz-red/25 border-2 border-skz-neon text-red-100 font-semibold text-sm sm:text-base transition animate-shake';
+
+                // Mettre en évidence la bonne réponse à sa nouvelle position mélangée
+                const correctBtn = buttons[correctDisplayIndex];
+                correctBtn.className = 'w-full text-left p-4 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/80 text-emerald-100 font-semibold text-sm sm:text-base transition';
+
+                feedbackBox.innerHTML = `<strong class="text-skz-neon">Raté !</strong> La bonne réponse était <strong class="text-white">${q.options[q.answer]}</strong>. ${q.fact}`;
+                feedbackBox.className = 'mt-5 p-4 rounded-2xl text-sm leading-relaxed border border-skz-neon/40 bg-skz-red/10 text-red-100 block';
+            }
+
+            // Désactiver tous les boutons
+            buttons.forEach(btn => btn.classList.add('pointer-events-none'));
+
+            // Afficher le bouton pour avancer
+            btnNext.classList.remove('hidden');
+        }
+
+        // Gérer le passage à la question suivante / interlude / écran final
+        function handleNext() {
+            const total = QUESTIONS.length;
+
+            // Fin du volet 1 (index 7) ou volet 2 (index 15) -> Interlude
+            if (currentIndex === 7 || currentIndex === 15) {
+                const completedPartNumber = QUESTIONS[currentIndex].part;
+                const nextPartInfo = PARTS[completedPartNumber]; // index 1 ou 2
+
+                document.getElementById('interlude-badge').textContent = `Volet ${completedPartNumber} / 3 terminé !`;
+                document.getElementById('interlude-title').textContent = (partScore >= 6) ? 'Solide ! Continue !' : 'On s’accroche !';
+                document.getElementById('interlude-stats').innerHTML = `Tu as obtenu <strong class="text-skz-gold">${partScore} / 8</strong> sur ce volet.<br>Score global : <strong class="text-white">${score} / ${currentIndex + 1}</strong>`;
+                document.getElementById('interlude-next-name').textContent = nextPartInfo.label;
+
+                partScore = 0; // Reset pour le volet suivant
+                showScreen('interlude');
+                return;
+            }
+
+            // Fin du quiz (index 23)
+            if (currentIndex === total - 1) {
+                const ratio = score / total;
+                const percent = Math.round(ratio * 100);
+
+                if (ratio >= CONFIG.passThreshold) {
+                    document.getElementById('win-score-text').textContent = `${score} / ${total} (${percent}%)`;
+                    showScreen('unlock');
+                    launchConfetti();
+                } else {
+                    document.getElementById('fail-score-text').textContent = `${score} / ${total} (${percent}%)`;
+                    showScreen('fail');
+                }
+                return;
+            }
+
+            // Question suivante
+            currentIndex++;
+            loadQuestion();
+        }
+
+        // Reprendre après l'écran d'interlude
+        function continueToNextPart() {
+            currentIndex++;
+            loadQuestion();
+            showScreen('quiz');
+        }
+
+        // Révéler la carte cadeau officielle
+        function revealSurprise() {
+            showScreen('reveal');
+            launchConfetti();
+        }
+
+        // Réinitialiser le quiz
+        function resetQuiz() {
+            stopConfetti();
+            showScreen('welcome');
+        }
+
+        /* =====================================================================
+           MOTEUR DE CONFETTIS LÉGER (Canvas natif, couleurs RUN!T)
+           ===================================================================== */
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiPieces = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchConfetti() {
+            confettiPieces = [];
+            const colors = ['#ff2a3c', '#e50914', '#00d2ff', '#f5c542', '#ffffff'];
+            const count = 140;
+
+            for (let i = 0; i < count; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * -canvas.height,
+                    w: Math.random() * 9 + 5,
+                    h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 8 - 4
+                });
+            }
+
+            if (!animationFrameId) {
+                updateConfetti();
+            }
+        }
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiPieces.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotationSpeed;
+
+                if (p.y > canvas.height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            });
+
+            animationFrameId = requestAnimationFrame(updateConfetti);
+        }
+
+        function stopConfetti() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+    </script>
+</body>
+
+</html>
